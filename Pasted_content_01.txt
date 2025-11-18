@@ -1,0 +1,95 @@
+	•	Multi-user support (if deploying on a server for many users, might need user accounts). MVP likely single-user, but code shouldn’t completely preclude multi-user (Streamlit theoretically supports multiple sessions, but each user’s state is separate by session).
+	•	Deploy on cloud: If someone wants to host it on a server for remote access, ensure nothing in code stops that. (Might need to disable mic if browser is not local, etc.)
+
+Each of these features and components has been carefully thought out in terms of user needs and technical feasibility. The MVP implements them in a basic but functional way, establishing a solid base that can be iterated on.
+
+Technical Requirements for Self-Hosting
+
+This section outlines what is needed to self-host and run the application, from a technical standpoint, ensuring that even a non-expert user can manage the deployment:
+	•	Programming Language & Framework: The app is built with Python 3 and uses Streamlit as the web application framework. Therefore, the host machine must have Python installed (version 3.8 or above, recommended 3.10+) and the ability to install Python packages. Streamlit handles the web server and UI, so no separate web server (like Flask/Django or Node) is required.
+	•	Operating System: The app is cross-platform. It has been tested on:
+	•	Windows 10 (64-bit) and Windows 11
+	•	Ubuntu Linux 20.04 LTS (should work on other distros with appropriate libraries)
+	•	macOS (Monterey and later)
+Users on these platforms should be able to run it with minimal extra configuration. (For Linux, ensure the ability to record audio via microphone – typically installing portaudio system package if using pyaudio.)
+	•	Hardware Requirements:
+	•	CPU: A modern CPU (released in last 5-7 years) with at least 2 cores. Voice processing does use CPU but at A1 level it’s manageable. For example, an Intel i5 or equivalent AMD is fine.
+	•	Memory: At least 4 GB of RAM. The app itself might use around 200-500 MB in operation. If heavy models are used (like Whisper or large TTS), memory usage could spike to 1-2 GB, so having 8 GB is safer, but 4 GB is the minimum for comfortable use.
+	•	Disk Space: The application code and data are small (a few megabytes), but models for STT/TTS could take a few hundred MB if bundled. Plan for ~500 MB to be safe. Also, user data (like audio recordings if any saved, or expanding word lists) is negligible in size.
+	•	Microphone: A functional microphone is required for the full experience (external or built-in). The app should recognize the system’s default recording device. (If the machine has multiple mics, currently there’s no in-app selection, user would have to set system default.)
+	•	Speakers/Headphones: Since the app plays audio (pronunciations, conversation partner lines), the host needs audio output. Headphones recommended if the microphone and speaker are on the same device, to avoid feedback loop (the mic picking up the app’s own audio).
+	•	Network: No internet connection is required for core features if offline models are used. However, an initial internet connection is needed to download the required Python packages (during pip install). Also, if using any features like Google TTS or translation API, those calls require internet – in MVP we attempt to avoid that. If the user wants to upgrade the conversation mode to use an online AI, then internet and API keys would be needed, but that’s optional. The app runs on localhost:8501 by default, so as long as the user’s firewall allows local connections, it will work. If a user wants to access it from another device (like run on a Raspberry Pi and connect from a laptop browser), they can configure Streamlit to --server.address 0.0.0.0 but then should consider network security (maybe add authentication or keep it in LAN).
+	•	Dependencies: The requirements.txt enumerates dependencies that will be installed via pip. Some notable ones and their technical requirements:
+	•	streamlit – requires Python, and it will bring some web server components (Tornado, etc.) but all Python.
+	•	SpeechRecognition – pure Python library; if it uses PyAudio under the hood, on Windows pyaudio comes as binary wheel, on Linux you need portaudio dev package pre-installed to build it. We might choose an alternative to make this smoother, like streamlit-webrtc which uses opencv (which in turn might need libav/ffmpeg present).
+	•	STT engine: if Vosk, then vosk pip package will download a model or we include model file separately. If Whisper, then openai-whisper which requires PyTorch – that’s heavy (1.6+ GB if not careful). So likely Vosk to keep it lean.
+	•	gtts or pyttsx3 for TTS: gtts requires internet (calls Google), pyttsx3 uses system voices (on Windows it uses SAPI, on Mac NSSpeechSynthesizer, on Linux usually espeak – user may need to install espeak on Linux).
+	•	Alternatively TTS (Coqui) – that brings torch and models as well, might be heavy. Given the complexity, we might stick with simpler approach for now (maybe even just have a small set of recorded audio for key phrases if needed).
+	•	All other dependencies (numpy, pandas maybe for data handling) are typical and will install automatically.
+	•	Setup Steps: (These echo some of README)
+	1.	Install Python.
+	2.	Clone project, install requirements.
+	3.	(On Linux/Mac) Possibly run sudo apt-get install portaudio19-dev ffmpeg if audio components need it.
+	4.	Launch with streamlit run app.py.
+	5.	Ensure your browser is modern enough to support audio elements.
+	•	Running Headless or as Service: If a user wants to run this on, say, a home server (no GUI), they can still run Streamlit and access via web. But using mic remotely is tricky – the mic access is in the client’s browser. So a headless server scenario only works if the user opens the webpage on a device that has a mic (which could be their laptop connecting to the server’s IP). So technically, yes, it can be hosted on a separate machine and accessed remotely for multiple users at once. In that case, the server should have enough CPU to handle multiple simultaneous sessions (each running separate Python threads in Streamlit). Each user’s audio processing happens on the server in their session. This is more advanced usage but is supported by the architecture.
+	•	Maintenance & Updates: Being a self-hosted app, updates are not automatic. Users would need to pull new code from GitHub and reinstall requirements if needed. We will version releases (v0.1, v0.2, etc.). It’s advisable to backup the data/user_progress.json or word bank file before updating, to not lose progress.
+	•	Logging and Debugging: The app can log events to the console or a log file (especially helpful for voice recognition results, etc.). If something goes wrong, the console where streamlit run is executed will show traceback or error logs. For production-like use, one could redirect logs to a file. In Streamlit, we might use st.error to show some issues to user if needed (“Microphone not found”, etc.).
+	•	Docker Option: For users who want easier setup, we plan to provide a Dockerfile in the future, which would containerize everything including models. Then running the app is just docker build and docker run -p 8501:8501. The container would include all dependencies in a consistent environment. This is not strictly part of MVP, but we mention it as a possible method for self-hosting since many might appreciate a pre-configured image.
+
+By meeting these technical requirements, we ensure the app is accessible and reliable for users to run on their own, without specialized hardware or software. We emphasize minimal configuration (just Python and pip) and offline capability, aligning with the self-hosted philosophy.
+
+Roadmap for Extending to Other Languages and Levels
+
+While this MVP is focused on French (Québécois) at the A1 level, the underlying design is meant to be extensible. Here we outline the roadmap and vision for expanding the application to support multiple languages and higher proficiency levels, using the open-source, modular foundation we’ve built.
+	1.	Multiple Language Support (Localization of Content):
+The next step is to add support for additional languages as learning targets. Thanks to the modular design, much of the app’s logic (adaptive engine, quiz mechanisms, word bank system) can be reused; we mainly need to supply new content and certain language-specific tools. For example, to add Spanish A1:
+	•	Create a data/spanish/ directory with lessons, vocab list, dialogues in Spanish.
+	•	Implement or configure STT and TTS for Spanish (likely just using different models or engines – many STT engines like Vosk and TTS libraries support Spanish as well).
+	•	Add an option in the UI to select language, which loads the corresponding content set. Perhaps on the sidebar or at start, user picks “French – A1 (current)” or “Spanish – A1 (coming soon)”. Each language might be a separate mode or could even be separate Streamlit pages.
+	•	Ensure Word Bank is separated per language or labeled with language.
+The open-source nature allows community contributions here: e.g., someone fluent in Spanish can contribute Spanish lessons and dialogues, following our JSON format. Because all code is open and not tied to French specifics (we avoid hard-coded French words in logic), adding a new language is mostly a content creation task plus minor integration ￼. This approach is similar to LibreLingo’s, which supports many courses by separating course data ￼.
+	2.	Dialects and Regional Variations:
+Within French, we can extend to other dialects or accent options. For instance, European French versus Québec French differences could be toggled. This might involve:
+	•	Using a different TTS voice.
+	•	Adjusting some vocabulary (like including “bagnole” vs “char” for “car” in France vs Quebec).
+	•	Possibly having a “Québécois mode” toggle. For now, our app is Québécois by default; later we could add a France mode.
+And for other languages, similarly, we might allow choosing Latin American Spanish vs European Spanish content, etc. This ensures cultural relevance for users no matter which variant they target.
+	3.	Higher CEFR Levels (A2, B1, …):
+After solidifying A1, we plan to expand content to A2 level and beyond. This naturally increases complexity:
+	•	A2 features: more vocabulary (~1500-2000 words), more complex grammar (past tense, etc.), longer dialogues, and new types of exercises (maybe short readings or listening comprehensions).
+	•	The app’s architecture can handle this but we may need to extend the lesson format to support new question types (e.g., cloze exercises for verb conjugation, or multi-sentence responses).
+	•	We’d likely introduce a placement test so users with some knowledge can jump into A2 directly.
+	•	Adaptive learning becomes even more important as content broadens. The engine might be enhanced with a more sophisticated algorithm or AI to handle the greater variety in user skill at higher levels.
+	•	From a UI perspective, we might categorize content by level, e.g., a drop-down for A1 vs A2.
+	•	We’ll adhere to CEFR “can-do” statements to structure the syllabus for each level.
+Eventually, the hope is to cover up to B1/B2 at least, making the app a continuous journey for learners.
+	4.	Enhanced Conversation Mode (AI Tutor Integration):
+A key roadmap item is making the conversation mode more flexible and AI-driven. While the MVP uses fixed scripts, we plan to integrate an AI language model to act as a conversational partner for open practice:
+	•	Incorporate a local large language model (LLM) or connect to an AI service that can handle French dialogue. An open-source model fine-tuned for conversation (like a small GPT-2 or a distilled GPT-3 equivalent) could be packaged for offline use. There are already some ChatGPT-alternatives that run locally ￼, and by 2025 we expect more progress here.
+	•	The AI would allow the user to say anything and get a reasonable response, making practice truly free-form. The system could still monitor for certain keywords to give targeted feedback or to ensure key learning points are covered.
+	•	This will transform the app into more of an AI tutor experience, where the AI can correct the user, answer their questions (e.g., “What does that mean?” in the middle of chat), and adapt the conversation difficulty. Essentially an AI that can “provide instant feedback on grammar and pronunciation, generate real-world scenarios, and adapt to the learner’s skill level” ￼.
+	•	Technically, this might require more compute power or an optional online mode (for those who want to use an API like OpenAI’s). We can keep the script mode as a fallback for offline or low-power usage.
+	•	The roadmap includes research into effective AI feedback for language learning, possibly leveraging projects or research in this field to ensure the AI tutor doesn’t just chat, but also teaches (for example, recognizes when the learner is stuck and gives hints).
+	5.	Gamification and Social Learning:
+To increase user engagement for extended use, future versions might add:
+	•	Points/Badges/Achievements: E.g., earn points for each lesson completed, badges for streaks or mastering X number of words.
+	•	Challenges or Quests: Daily challenge exercises, or a review quiz that adapts across all your learned content (spanning multiple lessons).
+	•	Leaderboards or Sharing: If a user base grows, perhaps allow users to share progress or compete in a friendly way. This would need an online component or at least exporting data.
+However, these features would be carefully designed to not detract from learning quality. The priority remains effective learning, but making it fun can improve motivation.
+	6.	Mobile Optimization:
+Although Streamlit is primarily for web, in the future we consider packaging the app for mobile use (Android/iOS). Possibly via Streamlit’s upcoming mobile support or by creating a PWA (Progressive Web App). This would let learners practice on their phones, which is very important in today’s context. It might involve a slightly different UI (responsive design) and handling mobile mic inputs. A standalone mobile app could also be built using Kivy or React Native that reuses the core logic.
+	7.	Additional Features for Language Learning:
+As the app grows, we intend to incorporate more types of activities to provide a comprehensive platform:
+	•	Listening Comprehension Exercises: e.g., short audio clips (like a voicemail or an announcement), then questions about it. We can source or record simple dialogues for A1 and quiz comprehension.
+	•	Reading Comprehension: short paragraphs or dialogues in text and related questions (multiple choice or short answer).
+	•	Writing Practice: tasks like “Write 3 sentences to introduce yourself” and possibly give sample answer to compare. Automated writing evaluation is tough, but maybe just having the user do it is still beneficial.
+	•	Grammar drills or reference: perhaps a section where users can explicitly practice conjugation tables or grammar quizzes, for those who want a more rule-based practice in addition to functional language use.
+	•	Pronunciation Practice mode: possibly waveform visualization or phonetic feedback using a library like DeepSpeech’s scoring or other pronunciation evaluation algorithms. Even a simple feature: user records a word, the app plays native audio, and shows both texts to compare.
+	•	Community or Content Sharing: Because it’s open-source, advanced users or teachers might create custom lessons or vocab packs. We could have a system to load external modules (like a folder of content) or merge user-contributed content (like someone might contribute “French for tourists” mini-course). The roadmap could include a plugin system or at least documentation on how to add new content.
+	8.	Extending Open-Source Collaboration:
+We aim to build a community similar to LibreLingo or OpenWords, where multiple contributors add languages and features. Part of the roadmap is to structure the project so it’s easy for others to join:
+	•	Write clear documentation on how to create a new language course (like “to add a language, do X, Y, Z”). Perhaps provide a template.
+	•	Possibly separate the core engine (which could be a pip installable package) from language content (which could be data repositories). Then one could mix and match (the engine can run any course you feed it).
+	•	Keep the license fr
+(Content truncated due to size limit. Use page ranges or line ranges to read remaining content)

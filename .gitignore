@@ -1,0 +1,71 @@
+# Ignore Python virtual environment
+venv/
+env/
+ENV/
+
+# Ignore local environment variables
+.env
+.env.local
+
+# Ignore Streamlit secrets
+.streamlit/secrets.toml
+
+# Ignore model files (too large for git)
+models/slm/*.gguf
+models/slm/*.bin
+models/vosk*/
+models/whisper*/
+models/tts*/
+
+# Ignore audio cache
+audio/tts_cache/
+audio/recordings/
+audio/smart_cache/
+
+# Ignore logs
+*.log
+logs/
+app.log
+debug.log
+debug-log.txt
+
+# Ignore Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Ignore IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ignore backups
+backups/
+*.backup
+
+# Ignore large zip files
+*.zip
+!french_a1_tutor_mvp/french_a1_tutor.zip
+
+# Ignore test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Ignore data files (user data, but keep structure)
+data/user_data/*
+!data/user_data/.gitkeep
+data/monitoring/*.jsonl
+data/feedback/*.jsonl
+
+# Keep directory structure
+!data/**/.gitkeep 

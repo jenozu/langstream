@@ -1,0 +1,58 @@
+[ ] Project Setup
+    [X] Modularize code into utility modules (utils/)
+    [X] Move data files to data/
+    [X] Set up .env for secrets management
+    [X] Add .gitignore for sensitive files
+    [X] Set up requirements.txt
+
+[ ] Core Features
+    [X] Word bank/memory system (CSV, SRS, high frequency tagging)
+    [X] Spaced repetition review engine
+    [X] Quiz/test generation (MCQ, translation, fill-in-the-blank, voice)
+    [X] Adaptive quiz logic (focus on weak areas)
+    [X] Mistake tracking and review (quiz_log.csv)
+    [X] Pronunciation practice (Vosk integration)
+    [X] Story mode (interactive stories)
+    [X] Leaderboard, XP, badges, and gamification
+    [X] Goals/progress tracking
+    [X] SMS reminders
+    [X] Ambient mode (background learning)
+    [X] Onboarding and settings
+
+[ ] Content & Curriculum
+    [X] High frequency word tagging utility
+    [X] Polish A1 4-Week Lesson Plan (markdown and utility)
+    [ ] Add prompt templates for Pareto Principle, A1 exam, etc.
+    [ ] Add official A1 exam requirements comparison
+    [ ] Weekly study plan generator (dynamic)
+    [ ] Export word bank for Anki (CSV)
+    [ ] Export quiz logs for review
+
+[ ] UI/UX
+    [ ] Streamlit app: Home page
+    [ ] Word bank page (with high frequency filter)
+    [ ] Quiz mode page
+    [ ] Review deck page
+    [ ] Pronunciation page
+    [ ] Story mode page
+    [ ] Leaderboard page
+    [ ] Goals/progress page
+    [ ] SMS reminders page
+    [ ] Ambient mode page
+    [ ] Onboarding/settings page
+    [ ] Visual polish and accessibility improvements
+
+[ ] Integration & Testing
+    [X] OpenAI API integration (with .env)
+    [ ] Test all modules locally
+    [ ] Test deployment on Streamlit Cloud
+    [ ] Troubleshoot and fix deployment issues
+    [ ] Add export/download features (TXT, PDF, Anki)
+    [ ] Document usage and best practices
+
+[ ] Deployment
+    [ ] Finalize requirements.txt
+    [ ] Prepare README and documentation
+    [ ] Commit and push all changes
+    [ ] Tag release version
+    [ ] Announce and share app 

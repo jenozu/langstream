@@ -1,0 +1,101 @@
+Here is the Tech Stack Appendix you can add to your README and PRD for your self-hosted French A1 Voice Tutor app. It ensures all critical features and architecture are properly covered.
+
+⸻
+
+🧱 Tech Stack Appendix (v1.0 – MVP)
+
+This section outlines the complete and recommended open-source tech stack used for developing and deploying the app. All tools were selected based on flexibility, cost-efficiency, and performance for a self-hosted, scalable MVP.
+
+⸻
+
+🧩 Core Frameworks
+
+Component	Tool	Purpose
+Frontend & UI	Streamlit	Rapid web app prototyping, multipage support, interactive widgets
+Custom Components	streamlit-component-lib, streamlit-extras	Custom dropdowns, flashcards, multi-step forms
+Scheduling Engine	Custom Python module (scheduler.py)	Calculates dynamic lesson pacing based on user goals
+
+
+⸻
+
+🧠 Language Models & Generation
+
+Component	Tool	Purpose
+LLM Integration	OpenAI API (GPT-4 or GPT-3.5) or local model via llama-cpp / ollama	Dynamic generation of quizzes, stories, dialogues, custom plans
+Prompt Routing	Optional: LangChain / LlamaIndex	Advanced chain-of-thought reasoning and input/output handling
+
+
+⸻
+
+🎤 Speech & Audio Processing
+
+Component	Tool	Purpose
+Speech-to-Text	faster-whisper (OpenAI Whisper fork)	Accurate, real-time STT with optional GPU acceleration
+Text-to-Speech	Coqui TTS or Piper	On-device, multilingual TTS for native voice output
+Pronunciation Scoring	pydub, librosa, or praat-parselmouth	Analyzes pitch, intonation, tempo for user feedback
+Voice Interaction	streamlit-audio, browser mic APIs	Records user voice input for exercises and practice
+
+
+⸻
+
+🧪 Quiz, Review & Learning Engine
+
+Component	Tool	Purpose
+Quiz Engine	quiz_generator.py, quiz_log.py	Generates multi-format quizzes with scoring & tracking
+Spaced Repetition	srs_engine.py (custom)	Implements SRS algorithm (similar to Anki) for review
+Flashcards	flashcard_ui.py, Anki-compatible export	User decks with creation, rating, and tagging
+Story Mode	Markdown/JSON story templates + audio playback	Narrative immersion practice with comprehension prompts
+
+
+⸻
+
+📅 Goal-Tracking & Personalization
+
+Component	Tool	Purpose
+Scheduler Engine	progress_planner.py	Calculates lesson pacing based on hours/week and goal date
+XP & Streaks	xp_badges.py	Tracks daily goals, progress bars, and learner level-ups
+User Preferences	Local storage (.json) or lightweight DB	Stores plan type, language, daily goals, XP, voice config
+
+
+⸻
+
+📦 Storage & State
+
+Component	Tool	Purpose
+Persistence	JSON, CSV (default), SQLite (optional)	Logs lesson history, quiz results, flashcards, voice input
+Session State	st.session_state	Manages UI navigation, plan settings, streak tracking
+
+
+⸻
+
+🔔 Reminders & External Tools
+
+Component	Tool	Purpose
+Reminders	Twilio SMS API (modular backend)	Sends study reminders or lesson alerts to mobile users
+Notifications	Optional: Pushbullet / Email API	Desktop push or email-based nudges
+Anki Export	genanki, CSV or .apkg	Flashcard data can be exported into Anki-compatible formats
+
+
+⸻
+
+🛠️ DevOps / Deployment
+
+Component	Tool	Purpose
+Hosting	Self-hosted on Docker, or via Streamlit Sharing, Render, Fly.io, or Railway	MVP hosting, optionally behind VPN
+Local Dev	Python 3.10+, virtualenv or conda	All components run locally during dev
+Version Control	Git + GitHub	Tracks app progress, issues, and features
+Documentation	Markdown + README / PRD	Included in repo for team/LLM onboarding
+
+
+⸻
+
+🔐 Authentication (Optional for MVP)
+
+Component	Tool	Purpose
+User Accounts	Optional: Streamlit-Auth0, Firebase Auth, or streamlit-login-auth-ui	Enables secure user profiles
+Data Sync	Optional: Google Drive, Dropbox sync	Could be added for cloud backup of user progress and preferences
+
+
+⸻
+
+Would you like me to insert this appendix into your actual README or PRD file so you can reupload it as a complete document?
